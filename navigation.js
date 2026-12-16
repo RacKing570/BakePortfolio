@@ -38,7 +38,7 @@ if (projectsNavigation) {
 /* Brief exit fades apply only to ordinary links between portfolio pages. */
 (() => {
     const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const pages = new Set(['index.html', 'cover-letter.html', 'career-goals.html', 'projects.html', 'chess.html', 'art.html', 'music.html', '3d-collection.html', 'pixel-art-collection.html', 'general-songs-collection.html']);
+    const pages = new Set(['index.html', 'cover-letter.html', 'career-goals.html', 'projects.html', 'chess.html', 'art.html', 'music.html', '3d-collection.html', 'general-songs-collection.html']);
     let navigationTimer;
     const resetPage = () => {
         window.clearTimeout(navigationTimer);
