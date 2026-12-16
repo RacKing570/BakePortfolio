@@ -25,7 +25,12 @@ header { max-width: 1240px; margin: auto; padding: 28px 40px 0; }
 header p { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 700; letter-spacing: .19em; text-transform: uppercase; margin: 0; }
 header p::before { content: 'DB'; display: grid; place-items: center; width: 36px; height: 36px; background: var(--ink); color: var(--paper); border-radius: 50%; font: 14px var(--serif); letter-spacing: 0; }
 .GridContainer { max-width: 1240px; padding: 0 40px 70px; margin: auto; display: grid; column-gap: 48px; row-gap: 28px; }
-#Resume { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: 'MainHeader MainHeader' 'NavLinks NavLinks' 'LeftBar WorkExperience' 'LeftBar Certificates'; }
+#Resume { grid-template-columns: 280px minmax(0, 1fr); grid-template-areas: 'MainHeader MainHeader' 'NavLinks NavLinks' 'LeftBar Skills' 'LeftBar WorkExperience' 'LeftBar Certificates'; }
+.language-skills { grid-area: Skills; border-bottom: 1px solid var(--line); padding-bottom: 24px; }
+.language-skills dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 20px 28px; margin: 0; }
+.language-skills dt { font: 400 22px/1.25 var(--serif); }
+.language-skills dd { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.language-skills a { color: var(--ink); }
 .MainHeader { grid-area: MainHeader; padding: 44px 0 10px; position: relative; }
 #MainHeader { font: 400 clamp(64px, 9vw, 116px)/1.02 var(--serif); letter-spacing: -.065em; margin: 0; }
 .hero-description { margin: 22px 0 0; color: var(--muted); font-size: 17px; letter-spacing: .01em; }
@@ -116,7 +121,7 @@ mark { background: var(--accent); color: var(--ink); padding: 2px 4px; }
   .NavLinks { padding: 12px 0; gap: 3px; margin-bottom: 0; }
   .NavLinks a { padding: 9px 12px; font-size: 12px; }
   .DateDisplay { display: none; }
-  #Resume { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'MainHeader' 'NavLinks' 'LeftBar' 'WorkExperience' 'Certificates'; }
+  #Resume { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'MainHeader' 'NavLinks' 'LeftBar' 'Skills' 'WorkExperience' 'Certificates'; }
   .LeftBar { display: grid; grid-template-columns: 36% minmax(0, 1fr); }
   #headshotPhoto { height: 100%; aspect-ratio: auto; object-position: 50% 35%; }
   .LeftBarTextItems { padding: 20px; }
