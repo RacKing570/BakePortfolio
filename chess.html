@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <title>Chess | Daniel Bake</title>
-    <link rel="stylesheet" href="style.css?v=nav-center-2">
+    <link rel="stylesheet" href="style.css?v=play-chess-1">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -566,11 +566,39 @@
 </code></pre>
         </div>
     </section>
+    <section class="play-chess" aria-labelledby="play-title">
+        <h2 id="play-title">Play chess</h2>
+        <p>Two players, one device. Tap a piece and its destination, or drag it to move.</p>
+        <div class="match">
+            <div class="game-frame">
+                <div id="game-board" role="group" aria-label="Chessboard. Use arrow keys to navigate and Enter to select."></div>
+            </div>
+            <div class="game-panel">
+                <h3 id="game-status" role="status">Loading board…</h3>
+                <div class="game-actions">
+                    <button id="new-game" type="button">New game</button>
+                    <button id="undo-move" type="button" disabled>Undo</button>
+                </div>
+                <h4>Moves</h4>
+                <ol id="moves" aria-label="Move history"></ol>
+                <small>Browser version powered by <a href="https://github.com/jhlywa/chess.js">chess.js</a>. The download runs my Java game.</small>
+            </div>
+        </div>
+        <dialog id="promotion" aria-labelledby="promote-title">
+            <h3 id="promote-title">Promote pawn to</h3>
+            <form method="dialog">
+                <button value="q">Queen</button><button value="r">Rook</button>
+                <button value="b">Bishop</button><button value="n">Knight</button>
+                <button value="">Cancel</button>
+            </form>
+        </dialog>
+    </section>
 </main>
 <footer><div class="Footer"><p>Daniel Bake &nbsp;&middot;&nbsp; Code, creativity, and a little curiosity.</p></div>
 <nav class="footer-links" aria-label="Contact and social links"><a href="mailto:danielbake2005@gmail.com">Email Daniel <span aria-hidden="true">&nearr;</span></a><a href="https://www.facebook.com/daniel.bake.100" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">&nearr;</span><span class="visually-hidden"> (opens in a new tab)</span></a><a href="https://www.linkedin.com/in/daniel-bake-89097b264" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span><span class="visually-hidden"> (opens in a new tab)</span></a></nav>
 </footer>
     <script src="chess-viewer.js"></script>
+    <script type="module" src="chess-game.js"></script>
 <script src="navigation.js"></script>
 </body>
 </html>
