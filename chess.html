@@ -36,7 +36,7 @@
             <h1>Chess<span class="heading-dot">.</span></h1>
             <p>I built this chess game to explore how objects work together. Each piece describes its movement, while the board checks the move in context.</p>
             <a class="contact-button" href="chess-windows.zip" download>Download Chess for Windows ↓</a>
-            <small>ZIP · ~26 MB · Java included<br>Extract the entire folder, then open <strong>Chess.exe</strong> inside Chess.</small>
+            <small>Version 1.2 · ZIP · ~26 MB · Java included<br>Extract the entire folder, then open <strong>Chess.exe</strong> inside Chess.</small>
         </div>
     </section>
     <section aria-labelledby="viewer-title">
@@ -342,6 +342,10 @@
             promoted.setHasMoved(true);
             board[end[0]][end[1]] = promoted;
         }
+    }
+
+    public boolean isInCheck(char color) {
+        return isInCheck(state, color);
     }
 
     private boolean isInCheck(Piece[][] board, char turn) {
