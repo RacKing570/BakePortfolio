@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Chess | Daniel Bake</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+        <header class="site-header">
+            <a class="site-brand" href="index.html" aria-label="Daniel Bake — homepage">
+                <span class="brand-mark" aria-hidden="true">DB</span>
+                <span class="brand-copy"><strong>Daniel Bake</strong><span>Personal portfolio</span></span>
+            </a>
+            <a class="header-contact" href="mailto:danielbake2005@gmail.com">Let’s connect <span aria-hidden="true">&nearr;</span></a>
+        </header>
+    <main class="chess-page" id="main-content" tabindex="-1">
+    <section class="NavLinks" aria-label="Portfolio pages">
+            <nav aria-label="Main navigation">
+<a href="index.html">Résumé</a><a href="cover-letter.html">Cover Letter</a><a href="career-goals.html">Career Goals</a>
+<div class="nav-projects">
+  <a href="projects.html" aria-current="location">Projects</a>
+  <span class="nav-projects-divider" aria-hidden="true">|</span>
+  <button class="nav-dropdown-toggle" type="button" aria-label="Show Art and Music pages" aria-expanded="false" aria-controls="projects-subnav"><svg class="nav-chevron" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="m5 9 7 7 7-7" /></svg></button>
+  <div class="nav-dropdown" id="projects-subnav"><a href="art.html">Art</a><a href="music.html">Music</a></div>
+</div>
+</nav>
+        </section>
+    <a href="projects.html#games">← Back to Games</a>
+    <section class="chess-intro">
+        <img src="images/chess-board.svg" width="444" height="312" alt="The starting board with blue and cream pieces">
+        <div>
+            <p class="section-label">Java · Desktop game</p>
+            <h1>Chess<span class="heading-dot">.</span></h1>
+            <p>I built this chess game to explore how objects work together. Each piece describes its movement, while the board checks the move in context.</p>
+            <a class="contact-button" href="chess-windows.zip" download>Download Chess for Windows ↓</a>
+            <small>ZIP · ~26 MB · Java included<br>Extract the entire folder, then open <strong>Chess.exe</strong> inside Chess.</small>
+        </div>
+    </section>
+    <section aria-labelledby="viewer-title">
+        <h2 id="viewer-title">Code viewer</h2>
+        <p>Start with <strong>Piece.java</strong> for the shared state. Compare how Knight and Bishop override <code>matchesMovementPattern</code>, then follow the calls in Board.java.</p>
+        <div class="source-view">
+            <div role="tablist" aria-label="Java source files">
+                <button type="button" role="tab" id="file-0" aria-controls="source-0" aria-selected="true" tabindex="0">Piece.java</button>
+                <button type="button" role="tab" id="file-1" aria-controls="source-1" aria-selected="false" tabindex="-1">Knight.java</button>
+                <button type="button" role="tab" id="file-2" aria-controls="source-2" aria-selected="false" tabindex="-1">Bishop.java</button>
+                <button type="button" role="tab" id="file-3" aria-controls="source-3" aria-selected="false" tabindex="-1">Rook.java</button>
+                <button type="button" role="tab" id="file-4" aria-controls="source-4" aria-selected="false" tabindex="-1">Queen.java</button>
+                <button type="button" role="tab" id="file-5" aria-controls="source-5" aria-selected="false" tabindex="-1">King.java</button>
+                <button type="button" role="tab" id="file-6" aria-controls="source-6" aria-selected="false" tabindex="-1">Pawn.java</button>
+                <button type="button" role="tab" id="file-7" aria-controls="source-7" aria-selected="false" tabindex="-1">Board.java</button>
+            </div>
+            <pre role="tabpanel" tabindex="0" id="source-0" aria-labelledby="file-0"><code>public class Piece {
+    private String type;
+    private char color;
+    private boolean hasMoved;
+    public Piece(String Type, char color){
+        this.type = Type;
+        this.color = color;
+        this.hasMoved = false;
+    }
+
+    public void setHasMoved(boolean hasMoved) {
+        this.hasMoved = hasMoved;
+    }
+
+    public boolean getHasMoved() {
+        return hasMoved;
+    }
+
+    public String getType(){
+        return type;
+    }
+
+    public char getColor() {
+        return color;
+    }
+
+    public boolean matchesMovementPattern(int fileChange, int rankChange){
+        return false;
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-1" aria-labelledby="file-1" hidden><code>public class Knight extends Piece{
+
+    public Knight(char color){
+        super("Knight", color);
+    }
+
+    @Override
+    public boolean matchesMovementPattern(int fileChange, int rankChange){
+        return ( (Math.abs(fileChange)==1 &amp;&amp; Math.abs(rankChange)==2) ||
+                 (Math.abs(fileChange)==2 &amp;&amp; Math.abs(rankChange)==1) );
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-2" aria-labelledby="file-2" hidden><code>public class Bishop extends Piece{
+
+    public Bishop(char color){
+        super("Bishop", color);
+    }
+
+    @Override
+    public boolean matchesMovementPattern(int fileChange, int rankChange){
+        if (rankChange == 0 &amp;&amp; fileChange == 0) return false;
+        return (Math.abs(fileChange) == Math.abs(rankChange));
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-3" aria-labelledby="file-3" hidden><code>public class Rook extends Piece{
+    public Rook(char color){
+        super("Rook", color);
+    }
+
+    @Override
+    public boolean matchesMovementPattern(int fileChange, int rankChange){
+        if (rankChange == 0 &amp;&amp; fileChange == 0) return false;
+        return ((fileChange == 0) != (rankChange==0));
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-4" aria-labelledby="file-4" hidden><code>public class Queen extends Piece{
+
+    public Queen(char color){
+        super("Queen", color);
+    }
+
+    @Override
+    public boolean matchesMovementPattern(int fileChange, int rankChange){
+        if (rankChange == 0 &amp;&amp; fileChange == 0) return false;
+        //((fileChange == 0) != (rankChange==0))//rook movement
+        //(Math.abs(fileChange) == Math.abs(rankChange))//bishop movement
+        return ( ((fileChange == 0) != (rankChange==0)) ||
+                (Math.abs(fileChange) == Math.abs(rankChange)) );
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-5" aria-labelledby="file-5" hidden><code>public class King extends Piece{
+    public King(char color){
+        super("King", color);
+    }
+
+    @Override
+    public boolean matchesMovementPattern(int fileChange, int rankChange) {
+        int fileDistance = Math.abs(fileChange);
+        int rankDistance = Math.abs(rankChange);
+
+        if (fileDistance == 0 &amp;&amp; rankDistance == 0) {
+            return false;
+        }
+
+        return fileDistance &lt;= 1 &amp;&amp; rankDistance &lt;= 1;
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-6" aria-labelledby="file-6" hidden><code>public class Pawn extends Piece{
+    public Pawn(char color){
+        super("Pawn", color);
+    }
+
+    @Override
+    public boolean matchesMovementPattern(int fileChange, int rankChange){
+        int forward = getColor() == 'w' ? 1 : -1;
+        int ranksForward = rankChange * forward;
+
+        boolean singleAdvance = fileChange == 0 &amp;&amp; ranksForward == 1;
+        boolean doubleAdvance = fileChange == 0 &amp;&amp; ranksForward == 2 &amp;&amp; !super.getHasMoved();
+        boolean diagonalCapture = Math.abs(fileChange) == 1 &amp;&amp; ranksForward == 1;
+
+        return  singleAdvance || doubleAdvance || diagonalCapture;
+    }
+}
+</code></pre>
+            <pre role="tabpanel" tabindex="0" id="source-7" aria-labelledby="file-7" hidden><code>public class Board {
+    private Piece[][] state;
+    private Piece[][] testState;
+    private Piece lastDoubleStepPawn;
+    private char turn;
+    private char winner;
+
+    public Board (){
+
+    }
+
+    public Piece[][] getState() {
+        return state;
+    }
+
+    public void changeState(Piece[][] board, int[] startPos, int[] endPos){
+        Piece piece = board[startPos[0]][startPos[1]];
+
+        board[startPos[0]][startPos[1]] = null;
+        board[endPos[0]][endPos[1]] = piece;
+    }
+
+    public char getWinner(){
+        return winner;
+    }
+
+    public char getTurn() {
+        return turn;
+    }
+
+    public int[] readPos(String pos){
+        int x = -1;
+        int y = -1;
+
+        x = Character.toLowerCase(pos.charAt(0)) - 'a';
+        y = pos.charAt(1) - '1';
+
+        if(!isValidPos(new int[]{x,y})){
+            throw new IllegalArgumentException(pos+" is not a valid position. ["+x+":"+y+"]");
+        }
+
+        return new int[]{x, y};
+    }
+
+    public boolean isValidPos(int[] pos){
+        int x = pos[0];
+        int y = pos[1];
+        return (x &lt;= 7 &amp;&amp; x &gt;= 0) &amp;&amp; (y &lt;= 7 &amp;&amp; y &gt;= 0);
+    }
+
+    public Piece getPiece(int[] pos){
+        if(!isValidPos(pos)){
+            throw new IllegalArgumentException(pos+" is not a valid position. ["+pos[0]+":"+pos[1]+"]");
+        }
+        return getState()[pos[0]][pos[1]];
+    }
+
+    public void initializeBoard() {
+        state = new Piece[8][8];
+        testState = new Piece[8][8];
+        turn = 'w';
+        lastDoubleStepPawn = null;
+        winner = ' ';
+
+        //Pawns
+        for(int i = 0; i &lt; 8; i++){
+            state[i][1] = new Pawn('w');
+            state[i][6] = new Pawn('b');
+        }
+
+        //Kings
+        state[4][0] = new King('w');
+        state[4][7] = new King('b');
+        //Queens
+        state[3][0] = new Queen('w');
+        state[3][7] = new Queen('b');
+        //Rooks
+        state[0][0] = new Rook('w');
+        state[0][7] = new Rook('b');
+        state[7][0] = new Rook('w');
+        state[7][7] = new Rook('b');
+        //Knights
+        state[1][0] = new Knight('w');
+        state[1][7] = new Knight('b');
+        state[6][0] = new Knight('w');
+        state[6][7] = new Knight('b');
+        //Bishops
+        state[2][0] = new Bishop('w');
+        state[2][7] = new Bishop('b');
+        state[5][0] = new Bishop('w');
+        state[5][7] = new Bishop('b');
+    }
+
+    public boolean movePiece(String startPos, String endPos) {
+        return movePiece(startPos, endPos, 'q');
+    }
+
+    public boolean movePiece(String startPos, String endPos, char promotion) {
+        int[] start = readPos(startPos);
+        int[] end = readPos(endPos);
+        promotion = Character.toLowerCase(promotion);
+        if ("qrbn".indexOf(promotion) &lt; 0 || !canMove(start, end)) {
+            return false;
+        }
+
+        Piece piece = getPiece(start);
+        applyMove(state, start, end, isCastle(piece, start, end),
+                isEnPassant(piece, start, end), promotion);
+        piece.setHasMoved(true);
+        lastDoubleStepPawn = piece instanceof Pawn &amp;&amp; Math.abs(start[1] - end[1]) == 2
+                ? piece : null;
+
+        char opponent = turn == 'w' ? 'b' : 'w';
+        if (isCheckMate(opponent)) {
+            winner = turn;
+        }
+        turn = opponent;
+        return true;
+    }
+
+    private boolean isCastle(Piece piece, int[] start, int[] end) {
+        return piece instanceof King &amp;&amp; start[0] == 4
+                &amp;&amp; start[1] == (piece.getColor() == 'w' ? 0 : 7)
+                &amp;&amp; end[1] == start[1] &amp;&amp; (end[0] == 2 || end[0] == 6);
+    }
+
+    private boolean isEnPassant(Piece piece, int[] start, int[] end) {
+        if (!(piece instanceof Pawn)) {
+            return false;
+        }
+
+        boolean white = piece.getColor() == 'w';
+        return start[1] == (white ? 4 : 3)
+                &amp;&amp; Math.abs(end[0] - start[0]) == 1
+                &amp;&amp; end[1] - start[1] == (white ? 1 : -1)
+                &amp;&amp; getPiece(end) == null
+                &amp;&amp; state[end[0]][start[1]] instanceof Pawn adjacent
+                &amp;&amp; adjacent.getColor() != piece.getColor()
+                &amp;&amp; adjacent == lastDoubleStepPawn;
+    }
+
+    private void applyMove(Piece[][] board, int[] start, int[] end,
+                           boolean castle, boolean enPassant, char promotion) {
+        Piece piece = board[start[0]][start[1]];
+        changeState(board, start, end);
+        if (castle) {
+            boolean kingSide = end[0] == 6;
+            int rank = start[1];
+            changeState(board, new int[]{kingSide ? 7 : 0, rank},
+                    new int[]{kingSide ? 5 : 3, rank});
+            if (board == state) {
+                board[kingSide ? 5 : 3][rank].setHasMoved(true);
+            }
+        }
+        if (enPassant) {
+            board[end[0]][start[1]] = null;
+        }
+        if (piece instanceof Pawn &amp;&amp; end[1] == (piece.getColor() == 'w' ? 7 : 0)) {
+            char color = piece.getColor();
+            Piece promoted = switch (promotion) {
+                case 'r' -&gt; new Rook(color);
+                case 'b' -&gt; new Bishop(color);
+                case 'n' -&gt; new Knight(color);
+                default -&gt; new Queen(color);
+            };
+            promoted.setHasMoved(true);
+            board[end[0]][end[1]] = promoted;
+        }
+    }
+
+    private boolean isInCheck(Piece[][] board, char turn) {
+        for(int f = 0; f &lt; board.length; f++){
+            for(int r = 0; r &lt; board[f].length; r++){
+                if (board[f][r] instanceof King king &amp;&amp; king.getColor() == turn) {
+                    return isSquareAttacked(board, new int[] {f, r},turn == 'w' ? 'b' : 'w');
+                }
+
+            }
+        }
+        return false;
+    }
+
+    private boolean isSquareAttacked(Piece[][] board, int[] target, char attackerColor) {
+        for (int file = 0; file &lt; board.length; file++) {
+            for (int rank = 0; rank &lt; board[file].length; rank++) {
+                Piece attacker = board[file][rank];
+                if (attacker == null || attacker.getColor() != attackerColor) {
+                    continue;
+                }
+
+                int fileChange = target[0] - file;
+                int rankChange = target[1] - rank;
+                if (attacker instanceof Pawn) {
+                    int forward = attackerColor == 'w' ? 1 : -1;
+                    if (Math.abs(fileChange) == 1 &amp;&amp; rankChange == forward) {
+                        return true;
+                    }
+                    continue;
+                }
+
+                if (!attacker.matchesMovementPattern(fileChange, rankChange)) {
+                    continue;
+                }
+
+                if (attacker instanceof Knight || attacker instanceof King
+                        || isPathClear(board, new int[]{file, rank}, target)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isValidBasicMove(int[] start, int[] end) {
+        Piece piece = getPiece(start);
+        if (piece == null) {
+            return false;
+        }
+
+        int fileChange = end[0] - start[0];
+        int rankChange = end[1] - start[1];
+        if (!piece.matchesMovementPattern(fileChange, rankChange)) {
+            return false;
+        }
+
+        Piece destination = getPiece(end);
+        if (destination != null &amp;&amp; piece.getColor() == destination.getColor()) {
+            return false;
+        }
+
+        if (piece instanceof Pawn) {
+            if (fileChange != 0) {
+                return destination != null;
+            }
+            if (destination != null) {
+                return false;
+            }
+            int homeRank = piece.getColor() == 'w' ? 1 : 6;
+            if (Math.abs(rankChange) == 2 &amp;&amp; start[1] != homeRank) {
+                return false;
+            }
+        }
+
+        boolean straight = fileChange == 0 || rankChange == 0;
+        boolean diagonal = Math.abs(fileChange) == Math.abs(rankChange);
+        return !(straight || diagonal) || isPathClear(state, start, end);
+    }
+
+    private boolean isPathClear(Piece[][] board, int[] start, int[] end) {
+        int fileStep = Integer.compare(end[0], start[0]);
+        int rankStep = Integer.compare(end[1], start[1]);
+        int file = start[0] + fileStep;
+        int rank = start[1] + rankStep;
+
+        while (file != end[0] || rank != end[1]) {
+            if (board[file][rank] != null) {
+                return false;
+            }
+            file += fileStep;
+            rank += rankStep;
+        }
+        return true;
+    }
+
+    public boolean canMove(int[] start, int[] end) {
+        return winner == ' ' &amp;&amp; isValidPos(start) &amp;&amp; isValidPos(end)
+                &amp;&amp; isLegalMove(start, end, turn);
+    }
+
+    private boolean isLegalMove(int[] start, int[] end, char color) {
+        Piece piece = getPiece(start);
+        if (piece == null || piece.getColor() != color || getPiece(end) instanceof King) {
+            return false;
+        }
+
+        boolean castle = isCastle(piece, start, end);
+        boolean enPassant = isEnPassant(piece, start, end);
+        int[] crossing = null;
+        if (castle) {
+            int[] rookSquare = {end[0] == 6 ? 7 : 0, start[1]};
+            if (piece.getHasMoved() || !(getPiece(rookSquare) instanceof Rook rook)
+                    || rook.getColor() != color || rook.getHasMoved()
+                    || !isPathClear(state, start, rookSquare) || isInCheck(state, color)) {
+                return false;
+            }
+            crossing = new int[]{(start[0] + end[0]) / 2, start[1]};
+        } else if (!enPassant &amp;&amp; !isValidBasicMove(start, end)) {
+            return false;
+        }
+
+        for (int file = 0; file &lt; state.length; file++) {
+            System.arraycopy(state[file], 0, testState[file], 0, state[file].length);
+        }
+        if (castle) {
+            changeState(testState, start, crossing);
+            if (isInCheck(testState, color)) {
+                return false;
+            }
+            changeState(testState, crossing, start);
+        }
+        // For king safety, every promotion choice occupies the same square.
+        applyMove(testState, start, end, castle, enPassant, 'q');
+        return !isInCheck(testState, color);
+    }
+
+    private boolean isCheckMate(char color) {
+        if (!isInCheck(state, color)) {
+            return false;
+        }
+
+        for (int file = 0; file &lt; state.length; file++) {
+            for (int rank = 0; rank &lt; state[file].length; rank++) {
+                Piece piece = state[file][rank];
+                if (piece == null || piece.getColor() != color) {
+                    continue;
+                }
+
+                int[] start = {file, rank};
+                for (int targetFile = 0; targetFile &lt; state.length; targetFile++) {
+                    for (int targetRank = 0; targetRank &lt; state[targetFile].length; targetRank++) {
+                        if (isLegalMove(start, new int[]{targetFile, targetRank}, color)) {
+                            return false;
+                        }
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    public void printBoard() {
+        printBoard(true);
+    }
+
+    public void printBoard(boolean useChessSymbols) {
+        String reset = "\u001B[0m";
+        String darkSquare = "\u001B[48;2;28;32;40m";
+        String lightSquare = "\u001B[48;2;53;63;77m";
+        String whitePiece = "\u001B[38;2;248;235;208m";
+        String blackPiece = "\u001B[38;2;153;207;255m";
+        String label = "\u001B[38;2;145;163;184m";
+
+        // Compensate for the wider chess glyphs in the IntelliJ console.
+        String halfGlyphPadding = useChessSymbols ? "\u2006" : "";
+
+        for (int rank = 7; rank &gt;= 0; rank--) {
+            System.out.print(label + (rank + 1) + " " + reset);
+
+            for (int file = 0; file &lt; 8; file++) {
+                Piece piece = state[file][rank];
+                String background = (file + rank) % 2 == 0 ? darkSquare : lightSquare;
+                String foreground = piece != null &amp;&amp; piece.getColor() == 'b'
+                        ? blackPiece : whitePiece;
+
+                String symbol = " ";
+                if (piece == null &amp;&amp; useChessSymbols) {
+                    // Match the chess glyph width while leaving the square visually empty.
+                    symbol = "\u2659";
+                    foreground = background.replace("[48;", "[38;");
+                }
+                if (piece != null) {
+                    symbol = useChessSymbols ? switch (piece.getType()) {
+                        case "King" -&gt; piece.getColor() == 'w' ? "\u2654" : "\u265A";
+                        case "Queen" -&gt; piece.getColor() == 'w' ? "\u2655" : "\u265B";
+                        case "Rook" -&gt; piece.getColor() == 'w' ? "\u2656" : "\u265C";
+                        case "Bishop" -&gt; piece.getColor() == 'w' ? "\u2657" : "\u265D";
+                        case "Knight" -&gt; piece.getColor() == 'w' ? "\u2658" : "\u265E";
+                        case "Pawn" -&gt; piece.getColor() == 'w' ? "\u2659" : "\u265F\uFE0E";
+                        default -&gt; "?";
+                    } : piece instanceof Knight ? "N" : piece.getType().substring(0, 1);
+                }
+
+                System.out.print(background + foreground + " " + symbol + " " + reset);
+            }
+
+            System.out.println();
+        }
+
+        System.out.print("  " + label);
+        for (char file = 'a'; file &lt;= 'h'; file++) {
+            System.out.print(" " + halfGlyphPadding + file + halfGlyphPadding + " ");
+        }
+        System.out.println(reset);
+    }
+}
+</code></pre>
+        </div>
+    </section>
+</main>
+<footer><div class="Footer"><p>Daniel Bake &nbsp;&middot;&nbsp; Code, creativity, and a little curiosity.</p></div>
+<nav class="footer-links" aria-label="Contact and social links"><a href="mailto:danielbake2005@gmail.com">Email Daniel <span aria-hidden="true">&nearr;</span></a><a href="https://www.facebook.com/daniel.bake.100" target="_blank" rel="noopener noreferrer">Facebook <span aria-hidden="true">&nearr;</span><span class="visually-hidden"> (opens in a new tab)</span></a><a href="https://www.linkedin.com/in/daniel-bake-89097b264" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span><span class="visually-hidden"> (opens in a new tab)</span></a></nav>
+</footer>
+    <script src="chess-viewer.js"></script>
+<script src="navigation.js"></script>
+</body>
+</html>
