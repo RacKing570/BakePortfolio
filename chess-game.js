@@ -1,160 +1,166 @@
-import { Chess, SQUARES } from './vendor/chess.js/chess.js';
+// Board and piece logic is compiled from the desktop Java sources by TeaVM.
+import * as board from './chess-engine.js';
 
-const game = new Chess();
-const board = document.querySelector('#game-board');
+const canvas = document.querySelector('#game-board');
+const ctx = canvas.getContext('2d');
 const status = document.querySelector('#game-status');
-const history = document.querySelector('#moves');
-const undo = document.querySelector('#undo-move');
 const promotion = document.querySelector('#promotion');
-const names = { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' };
-const colors = { w: 'White', b: 'Black' };
-const cells = new Map();
-let selected = null;
-let drag = null;
-let finished = false;
+const art = new Image();
+art.src = 'images/chess-sprites.png';
+await art.decode();
 
-function highlight(square) {
-    const moves = square && !finished ? game.moves({ square, verbose: true }) : [];
-    const targets = new Set(moves.map(move => move.to));
-    for (const [key, cell] of cells) {
-        cell.classList.toggle('target', targets.has(key));
-        cell.setAttribute('aria-pressed', key === selected);
-        cell.setAttribute('aria-label', cell.dataset.label + (targets.has(key) ? ', legal move' : ''));
-    }
+// Swing uses a 620 × 694 pane. The artwork is rendered at twice that resolution.
+const size = 70, left = 30, top = 42 + 30;
+const accent = '#70dfb1';
+const pieces = ['King', 'Queen', 'Rook', 'Bishop', 'Knight', 'Pawn'];
+const messages = ['White to move', 'Black to move', 'Checkmate. White wins.', 'Checkmate. Black wins.'];
+const squares = Array.from({ length: 64 }, (_, i) => ({
+    key: 'abcdefgh'[i % 8] + (8 - Math.floor(i / 8)),
+    x: left + (i % 8) * size, y: top + Math.floor(i / 8) * size
+}));
+let selected, hovered, pressed, dragPoint, pointer;
+let checked, header;
+ctx.scale(2, 2);
+
+function point(event) {
+    const box = canvas.getBoundingClientRect();
+    return { x: (event.clientX - box.left) * 620 / box.width,
+             y: (event.clientY - box.top) * 694 / box.height };
 }
 
-function render() {
-    selected = null;
-    const turn = colors[game.turn()];
-    const moves = game.history({ verbose: true });
-    const last = moves.at(-1);
-    const check = game.isCheck();
-    finished = game.isGameOver();
-    if (game.isCheckmate()) status.textContent = 'Checkmate. ' + colors[last.color] + ' wins.';
-    else if (game.isStalemate()) status.textContent = 'Draw by stalemate';
-    else if (game.isThreefoldRepetition()) status.textContent = 'Draw by repetition';
-    else if (game.isInsufficientMaterial()) status.textContent = 'Draw by insufficient material';
-    else if (finished) status.textContent = 'Draw by the fifty-move rule';
-    else status.textContent = turn + ' to move' + (check ? ' · Check' : '');
-
-    for (const [square, cell] of cells) {
-        const piece = game.get(square);
-        cell.dataset.color = piece?.color || '';
-        cell.dataset.label = square + (piece ? ', ' + colors[piece.color] + ' ' + names[piece.type] : ', empty');
-        cell.textContent = piece ? String.fromCodePoint((piece.color === 'w' ? 9812 : 9818) + 'kqrbnp'.indexOf(piece.type), 0xfe0e) : '';
-        cell.classList.toggle('last', last?.from === square || last?.to === square);
-        cell.classList.toggle('check', check && piece?.type === 'k' && piece.color === game.turn());
-    }
-    highlight(null);
-    undo.disabled = !last;
-    history.replaceChildren();
-    for (let i = 0; i < moves.length; i += 2) {
-        const row = document.createElement('li');
-        row.textContent = moves[i].san.padEnd(10) + (moves[i + 1]?.san || '');
-        history.append(row);
-    }
-    history.scrollTop = history.scrollHeight;
+function squareAt(pos) {
+    if (!pos) return null;
+    const file = Math.floor((pos.x - left) / size);
+    const row = Math.floor((pos.y - top) / size);
+    return file >= 0 && file < 8 && row >= 0 && row < 8 ? squares[row * 8 + file] : null;
 }
 
-function play(to) {
-    const from = selected;
-    const move = game.moves({ square: from, verbose: true }).find(m => m.to === to);
-    if (!move) return;
-    if (move.promotion) {
+function current(square) {
+    return square && board.winner() === ' ' && square.piece[0] === board.turn();
+}
+
+function refreshPosition() {
+    const winner = board.winner();
+    header = winner === ' ' ? (board.turn() === 'w' ? 0 : 1) : (winner === 'w' ? 2 : 3);
+    status.textContent = messages[header];
+    checked = board.check();
+    for (const square of squares) square.piece = board.piece(square.key);
+    highlight();
+}
+
+function highlight() {
+    const source = !dragPoint && current(hovered) ? hovered : selected;
+    for (const square of squares) {
+        square.target = source && board.canMove(source.key, square.key);
+    }
+    paint();
+}
+
+function fadedBorder(x, y, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    for (let inset = 0; inset < 7; inset++) {
+        ctx.globalAlpha = (7 - inset) / 7;
+        const edge = size - 1 - inset * 2;
+        ctx.strokeRect(x + inset + .5, y + inset + .5, edge, edge);
+    }
+    ctx.globalAlpha = 1;
+}
+
+function drawPiece(piece, x, y) {
+    const column = pieces.indexOf(piece.slice(1));
+    const row = piece[0] === 'w' ? 0 : 1;
+    ctx.drawImage(art, column * 140, 1732 + row * 140, 140, 140, x, y, size, size);
+}
+
+function paint() {
+    ctx.drawImage(art, 0, 0, 1240, 1388, 0, 0, 620, 694);
+    ctx.drawImage(art, 0, 1388 + header * 86, 1240, 84, 0, 0, 620, 42);
+    const drop = squareAt(dragPoint);
+    for (const square of squares) {
+        const { x, y, piece, target } = square;
+        const active = !dragPoint && (square === selected || square === hovered);
+        if (active || (target && piece)) {
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+        } else if (target) {
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.arc(x + 35, y + 35, 7, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        if (checked && piece === board.turn() + 'King') fadedBorder(x, y, '#ff5265');
+        if (square === drop && target) fadedBorder(x, y, accent);
+        if (piece && !(dragPoint && selected === square)) drawPiece(piece, x, y);
+    }
+    if (dragPoint) drawPiece(selected.piece, dragPoint.x - 35, dragPoint.y - 35);
+}
+
+function selectOrMove(square) {
+    if (!square || !selected || !board.canMove(selected.key, square.key)) {
+        selected = current(square) && selected !== square ? square : null;
+        highlight();
+        return;
+    }
+    function move(choice) {
+        board.move(selected.key, square.key, choice);
+        selected = hovered = null;
+        refreshPosition();
+    }
+    if (selected.piece.endsWith('Pawn') && '18'.includes(square.key[1])) {
         promotion.returnValue = '';
         promotion.addEventListener('close', () => {
-            if (promotion.returnValue) {
-                game.move({ from, to, promotion: promotion.returnValue });
-                render();
-            }
+            if (promotion.returnValue) move(promotion.returnValue);
+            else highlight();
         }, { once: true });
         promotion.showModal();
-    } else {
-        game.move({ from, to });
-        render();
-    }
+    } else move('q');
 }
 
-function choose(square) {
-    if (finished) return;
-    if (selected && cells.get(square).classList.contains('target')) return play(square);
-    selected = selected !== square && game.get(square)?.color === game.turn() ? square : null;
-    highlight(selected);
-}
-
-for (const [index, square] of SQUARES.entries()) {
-    const cell = document.createElement('button');
-    cell.type = 'button';
-    cell.dataset.square = square;
-    cell.tabIndex = square === 'e2' ? 0 : -1;
-    if ((index + Math.floor(index / 8)) % 2) cell.className = 'dark';
-    if (index % 8 === 0) cell.dataset.rank = square[1];
-    if (index >= 56) cell.dataset.file = square[0];
-    cell.addEventListener('focus', () => {
-        board.querySelector('[tabindex="0"]').tabIndex = -1;
-        cell.tabIndex = 0;
-    });
-    cell.addEventListener('keydown', event => {
-        if (event.key === 'Escape') { selected = null; highlight(null); return; }
-        const step = { ArrowUp: -8, ArrowDown: 8, ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (!step) return;
-        event.preventDefault();
-        if (Math.abs(step) === 1 && Math.floor(index / 8) !== Math.floor((index + step) / 8)) return;
-        cells.get(SQUARES[index + step])?.focus();
-    });
-    cell.addEventListener('pointerenter', e => {
-        if (!selected && !drag && e.pointerType === 'mouse') highlight(square);
-    });
-    cell.addEventListener('click', e => {
-        if (e.detail === 0) choose(square); // Keyboard and assistive technology
-    });
-    cell.addEventListener('pointerdown', e => {
-        if (finished || e.button !== 0 || drag) return;
-        cell.setPointerCapture(e.pointerId);
-        drag = { square, id: e.pointerId, x: e.clientX, y: e.clientY };
-    });
-    cell.addEventListener('pointermove', e => {
-        if (drag?.id !== e.pointerId || game.get(square)?.color !== game.turn()) return;
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (!drag.ghost) {
-            if (Math.hypot(dx, dy) < 6) return;
-            selected = square;
-            highlight(square);
-            drag.ghost = document.createElement('span');
-            drag.ghost.textContent = cell.textContent;
-            drag.ghost.className = 'drag-piece';
-            cell.append(drag.ghost);
-            cell.classList.add('dragging');
-        }
-        drag.ghost.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-    });
-    cell.addEventListener('pointerup', e => {
-        if (drag?.id !== e.pointerId) return;
-        const target = document.elementFromPoint(e.clientX, e.clientY)?.dataset.square;
-        const moved = !!drag.ghost;
-        clearDrag();
-        if (moved && target) play(target);
-        else if (target === square) choose(square);
-    });
-    cell.addEventListener('lostpointercapture', e => {
-        if (drag?.id === e.pointerId) clearDrag();
-    });
-    cells.set(square, cell);
-    board.append(cell);
-}
-
-function clearDrag() {
-    if (!drag) return;
-    drag.ghost?.remove();
-    cells.get(drag.square).classList.remove('dragging');
-    drag = null;
-}
-
-board.addEventListener('pointerleave', () => highlight(selected));
-undo.addEventListener('click', () => { clearDrag(); game.undo(); render(); });
-document.querySelector('#new-game').addEventListener('click', () => {
-    clearDrag();
-    game.reset();
-    render();
+canvas.addEventListener('pointerdown', event => {
+    if (pointer != null || event.button !== 0) return;
+    pointer = event.pointerId;
+    canvas.setPointerCapture(pointer);
+    pressed = squareAt(point(event));
 });
-render();
+canvas.addEventListener('pointermove', event => {
+    if (pointer != null) {
+        if (event.pointerId !== pointer || !current(pressed)) return;
+        const starting = !dragPoint;
+        dragPoint = point(event);
+        if (starting) {
+            selected = pressed;
+            hovered = null;
+            highlight();
+        } else paint();
+    } else if (event.pointerType !== 'touch') {
+        const square = squareAt(point(event));
+        if (hovered !== square) {
+            hovered = square;
+            highlight();
+        }
+    }
+});
+canvas.addEventListener('pointerleave', () => { hovered = null; highlight(); });
+canvas.addEventListener('pointerup', event => {
+    if (event.pointerId !== pointer) return;
+    const target = squareAt(point(event));
+    const dragged = !!dragPoint;
+    pointer = pressed = dragPoint = null;
+    if (dragged && !target?.target) highlight();
+    else selectOrMove(target);
+});
+canvas.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== pointer) return;
+    pointer = pressed = dragPoint = null;
+    highlight();
+});
+
+function reset() {
+    board.reset();
+    pointer = selected = hovered = pressed = dragPoint = null;
+    refreshPosition();
+}
+document.querySelector('#new-game').addEventListener('click', reset);
+reset();
