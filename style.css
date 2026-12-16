@@ -409,7 +409,16 @@ mark { background: var(--accent); color: var(--ink); padding: 2px 4px; }
 .nav-dropdown { color: var(--ink); }
 
 /* Persistent navigation outlines make every destination easy to identify. */
-.NavLinks nav > a { display: inline-flex; align-items: center; }
+.NavLinks nav > a,
+.NavLinks .nav-projects > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding-block: 0;
+  line-height: 1.25;
+  align-self: stretch;
+}
 .NavLinks nav > a,
 .nav-projects {
   border: 1px solid var(--outline);
