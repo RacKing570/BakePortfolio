@@ -624,7 +624,21 @@ mark { background: var(--accent); color: var(--ink); padding: 2px 4px; }
   background: #10233c; border-right: 1px solid #343e4e;
   color: #91a3b8; text-align: right; user-select: none;
 }
-.line-numbers::before { content: attr(data-numbers); white-space: pre; }
+.source-view .source-number:not([hidden]) { display: block; position: relative; padding-right: 25px; }
+.source-number::before { content: attr(data-line); }
+.source-view .fold-toggle, .source-view .fold-preview {
+  padding: 0; font: inherit; color: #99cfff; vertical-align: top;
+}
+.source-view .fold-toggle { position: absolute; right: 0; top: 0; width: 23px; height: 100%; align-items: center; }
+.fold-toggle::before {
+  content: ''; width: 6px; height: 6px; border: solid currentColor; border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.fold-toggle[aria-expanded="true"]::before { transform: translateY(-2px) rotate(45deg); }
+.source-view .fold-preview { margin-left: 4px; padding-inline: 5px; background: #19395a; }
+.source-view .fold-preview[hidden] { display: none; }
+.fold-preview::before { content: '… }'; }
+.source-view .fold-toggle:hover, .source-view .fold-preview:hover { color: white; background: #29537f; text-decoration: none; }
 .source-view .java-keyword { color: #d8afff; }
 .source-view .java-type { color: #75ded0; }
 .source-view .java-method { color: #99cfff; }
